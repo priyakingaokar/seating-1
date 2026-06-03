@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExamSeat Pro — Seating Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@300;400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0a0f1a;--ink2:#111827;--ink3:#1f2937;
+  --teal:#0f766e;--teal2:#14b8a6;--teal-pale:#f0fdfa;--teal-mid:#99f6e4;
+  --amber:#b45309;--amber2:#f59e0b;--amber-pale:#fffbeb;
+  --red:#dc2626;--red-pale:#fef2f2;--red-mid:#fca5a5;
+  --green:#15803d;--green-pale:#f0fdf4;--green-mid:#86efac;
+  --blue:#1d4ed8;--blue-pale:#eff6ff;--blue-mid:#93c5fd;
+  --slate:#f8fafc;--slate2:#f1f5f9;--slate3:#e2e8f0;--slate4:#cbd5e1;
+  --text:#0f172a;--text2:#475569;--text3:#94a3b8;
+  --border:#e2e8f0;--border2:#cbd5e1;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.08);
+  --shadow:0 4px 16px rgba(0,0,0,.08),0 1px 4px rgba(0,0,0,.05);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.14),0 4px 12px rgba(0,0,0,.08);
+  --r:10px;--r-lg:16px;--r-xl:22px;
+  --serif:'Cormorant Garamond',serif;
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Outfit',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--slate);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--slate4);border-radius:99px}
+
+/* ══ LOGIN SCREEN ══ */
+#login-screen{
+  position:fixed;inset:0;background:var(--ink);
+  display:flex;align-items:center;justify-content:center;z-index:1000;
+  background-image:radial-gradient(circle at 20% 50%, rgba(15,118,110,.3) 0%, transparent 50%),
+                   radial-gradient(circle at 80% 20%, rgba(20,184,166,.15) 0%, transparent 40%);
+}
+.login-box{
+  background:rgba(255,255,255,.05);backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.1);border-radius:var(--r-xl);
+  padding:3rem 2.5rem;width:400px;max-width:94vw;
+  box-shadow:0 24px 80px rgba(0,0,0,.4);
+}
+.login-logo{text-align:center;margin-bottom:2rem}
+.login-logo-icon{
+  width:60px;height:60px;background:var(--teal2);border-radius:14px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:28px;color:var(--ink);margin-bottom:12px;
+}
+.login-title{font-family:var(--serif);font-size:28px;color:#fff;margin-bottom:4px}
+.login-sub{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.4);letter-spacing:1px;text-transform:uppercase}
+.login-field{margin-bottom:16px}
+.login-field label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:6px}
+.login-field input{
+  width:100%;padding:11px 14px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);border-radius:var(--r);
+  color:#fff;font-family:var(--mono);font-size:13px;outline:none;
+  transition:border-color .15s,background .15s;
+}
+.login-field input:focus{border-color:var(--teal2);background:rgba(255,255,255,.12)}
+.login-field input::placeholder{color:rgba(255,255,255,.3)}
+.login-btn{
+  width:100%;padding:13px;background:var(--teal2);color:var(--ink);
+  border:none;border-radius:var(--r);font-family:var(--mono);font-size:13px;
+  font-weight:600;cursor:pointer;letter-spacing:.5px;transition:background .15s;margin-top:8px;
+}
+.login-btn:hover{background:#2dd4bf}
+.login-hint{text-align:center;font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.25);margin-top:12px;letter-spacing:.5px}
+#login-error{color:#f87171;font-family:var(--mono);font-size:11px;text-align:center;margin-top:8px;display:none}
+
+/* ══ APP SHELL ══ */
+#app{display:none}
+.topbar{
+  height:58px;background:var(--ink2);color:#fff;
+  display:flex;align-items:center;padding:0 1.5rem;gap:14px;
+  position:sticky;top:0;z-index:100;border-bottom:2px solid var(--teal2);
+  box-shadow:0 2px 12px rgba(0,0,0,.2);
+}
+.tb-brand{display:flex;align-items:center;gap:10px;flex:1}
+.tb-icon{
+  width:36px;height:36px;background:var(--teal2);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:18px;color:var(--ink);font-weight:700;flex-shrink:0;
+}
+.tb-name{font-family:var(--serif);font-size:18px;color:#fff}
+.tb-sub{font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.4);letter-spacing:1px;text-transform:uppercase}
+.tb-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.tb-user{font-family:var(--mono);font-size:11px;color:var(--teal-mid);background:rgba(15,118,110,.2);border:1px solid rgba(20,184,166,.3);padding:4px 12px;border-radius:99px}
+.tb-date{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.4)}
+.tb-logout{background:none;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);border-radius:6px;padding:5px 12px;font-family:var(--mono);font-size:11px;cursor:pointer;transition:all .15s}
+.tb-logout:hover{border-color:rgba(255,255,255,.4);color:#fff}
+
+/* ══ LAYOUT ══ */
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 58px)}
+
+/* ══ SIDEBAR ══ */
+.sidebar{background:var(--ink3);overflow-y:auto;display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.04)}
+.sb-section{padding:1.25rem 1rem;border-bottom:1px solid rgba(255,255,255,.04)}
+.sb-label{font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(20,184,166,.7);margin-bottom:10px;padding-left:4px}
+.nav-btn{
+  width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;
+  border-radius:var(--r);cursor:pointer;font-family:var(--sans);font-size:13px;
+  color:rgba(255,255,255,.5);transition:all .15s;border:none;background:transparent;text-align:left;
+  margin-bottom:2px;
+}
+.nav-btn:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
+.nav-btn.active{background:rgba(20,184,166,.12);color:var(--teal-mid);border:1px solid rgba(20,184,166,.2)}
+.nav-ic{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--teal2);color:var(--ink);font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:99px;font-weight:600;min-width:20px;text-align:center}
+
+.sb-halls{padding:.75rem 1rem;display:flex;flex-direction:column;gap:5px}
+.sb-hall{
+  padding:9px 11px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+  border-radius:var(--r);cursor:pointer;transition:all .15s;
+}
+.sb-hall:hover{background:rgba(255,255,255,.07);border-color:rgba(20,184,166,.25)}
+.sb-hall.active{background:rgba(15,118,110,.15);border-color:rgba(20,184,166,.35)}
+.sb-hall-name{font-size:12px;font-weight:500;color:#fff;margin-bottom:1px}
+.sb-hall-meta{font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.35)}
+.sb-hall-bar{height:2px;background:rgba(255,255,255,.06);border-radius:99px;margin-top:6px;overflow:hidden}
+.sb-hall-fill{height:100%;background:var(--teal2);border-radius:99px;transition:width .5s}
+
+.sb-actions{padding:1rem;margin-top:auto;display:flex;flex-direction:column;gap:6px}
+
+/* ══ MAIN ══ */
+.main-area{display:flex;flex-direction:column;overflow:hidden}
+.tabbar{background:#fff;border-bottom:1px solid var(--border);padding:0 2rem;display:flex;gap:0;flex-shrink:0;overflow-x:auto}
+.tab-btn{
+  padding:14px 18px;font-family:var(--mono);font-size:10px;letter-spacing:.8px;text-transform:uppercase;
+  cursor:pointer;border:none;background:transparent;color:var(--text3);
+  border-bottom:2px solid transparent;transition:all .15s;margin-bottom:-1px;white-space:nowrap;
+}
+.tab-btn:hover{color:var(--text2)}
+.tab-btn.active{color:var(--teal);border-bottom-color:var(--teal2);font-weight:500}
+.tab-content{flex:1;overflow-y:auto;padding:2rem}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fade-in .2s ease}
+@keyframes fade-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ COMPONENTS ══ */
+
+/* Page header */
+.pg-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:12px}
+.pg-title{font-family:var(--serif);font-size:26px;color:var(--text);letter-spacing:.3px}
+.pg-sub{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:.5px;margin-top:2px}
+
+/* Stats */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:2rem}
+.sc{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:18px 20px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.sc::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--border2)}
+.sc.t::before{background:var(--teal2)}
+.sc.g::before{background:var(--green)}
+.sc.r::before{background:var(--red)}
+.sc.b::before{background:var(--blue)}
+.sc.a::before{background:var(--amber2)}
+.sc-n{font-family:var(--mono);font-size:28px;font-weight:500;line-height:1;margin-bottom:4px}
+.sc.t .sc-n{color:var(--teal)}
+.sc.g .sc-n{color:var(--green)}
+.sc.r .sc-n{color:var(--red)}
+.sc.b .sc-n{color:var(--blue)}
+.sc.a .sc-n{color:var(--amber)}
+.sc-l{font-family:var(--mono);font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--text3)}
+
+/* Card */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:1.5rem;box-shadow:var(--shadow-sm);margin-bottom:1.5rem}
+.card-hdr{font-family:var(--serif);font-size:18px;color:var(--text);margin-bottom:1.25rem;display:flex;align-items:center;gap:8px}
+
+/* Hall cards */
+.hall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:2rem}
+.hc{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:1.25rem;box-shadow:var(--shadow-sm);cursor:pointer;transition:all .2s}
+.hc:hover{border-color:var(--teal2);box-shadow:0 4px 20px rgba(15,118,110,.15);transform:translateY(-2px)}
+.hc.act{border-color:var(--teal2);background:var(--teal-pale)}
+.hc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.hc-name{font-family:var(--serif);font-size:17px;color:var(--text)}
+.hc-sec{font-family:var(--mono);font-size:10px;padding:3px 10px;border-radius:99px;background:rgba(15,118,110,.1);color:var(--teal);border:1px solid rgba(15,118,110,.2)}
+.hc-nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px;text-align:center}
+.hc-num .n{font-family:var(--mono);font-size:18px;font-weight:500;color:var(--text)}
+.hc-num .l{font-family:var(--mono);font-size:9px;letter-spacing:.5px;text-transform:uppercase;color:var(--text3)}
+.hc-bar{height:4px;background:var(--slate3);border-radius:99px;overflow:hidden}
+.hc-fill{height:100%;background:var(--teal2);border-radius:99px;transition:width .5s}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 16px;border-radius:var(--r);border:none;cursor:pointer;font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.3px;transition:all .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-teal{background:var(--teal2);color:#fff;box-shadow:0 1px 4px rgba(15,118,110,.3)}
+.btn-teal:hover{background:var(--teal)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border2)}
+.btn-outline:hover{background:var(--slate2)}
+.btn-danger{background:var(--red-pale);color:var(--red);border:1px solid var(--red-mid)}
+.btn-danger:hover{background:#fee2e2}
+.btn-green{background:var(--green-pale);color:var(--green);border:1px solid var(--green-mid)}
+.btn-amber{background:var(--amber-pale);color:var(--amber);border:1px solid #fde68a}
+.btn-sm{padding:6px 12px;font-size:11px}
+.btn-lg{padding:12px 20px;font-size:13px}
+.btn-full{width:100%}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Form */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.field label{font-family:var(--mono);font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--text3)}
+.field input,.field select,.field textarea{
+  width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r);
+  background:#fff;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal2);box-shadow:0 0 0 3px rgba(20,184,166,.15)}
+.field input::placeholder{color:var(--text3)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+
+/* Table */
+.tbl-box{border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-sm)}
+table{width:100%;border-collapse:collapse}
+thead{background:var(--ink2)}
+th{padding:11px 16px;text-align:left;font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal-mid);font-weight:400}
+td{padding:11px 16px;font-size:13px;color:var(--text);border-bottom:1px solid var(--border)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--slate)}
+.mono{font-family:var(--mono);font-size:12px}
+
+/* Pills */
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-family:var(--mono);font-size:10px;font-weight:500}
+.p-teal{background:var(--teal-pale);color:var(--teal);border:1px solid rgba(15,118,110,.2)}
+.p-green{background:var(--green-pale);color:var(--green);border:1px solid var(--green-mid)}
+.p-red{background:var(--red-pale);color:var(--red);border:1px solid var(--red-mid)}
+.p-blue{background:var(--blue-pale);color:var(--blue);border:1px solid var(--blue-mid)}
+.p-amber{background:var(--amber-pale);color:var(--amber);border:1px solid #fde68a}
+.p-gray{background:var(--slate2);color:var(--text3);border:1px solid var(--border)}
+
+/* Search bar */
+.search-bar{position:relative;flex:1;min-width:200px}
+.search-bar svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+.search-bar input{width:100%;padding:9px 12px 9px 38px;border:1px solid var(--border);border-radius:var(--r);background:#fff;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;transition:border-color .15s,box-shadow .15s}
+.search-bar input:focus{border-color:var(--teal2);box-shadow:0 0 0 3px rgba(20,184,166,.15)}
+.search-bar input::placeholder{color:var(--text3)}
+
+/* Toolbar */
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap}
+
+/* Legend */
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:1.25rem}
+.li{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--text3)}
+.ld{width:16px;height:16px;border-radius:4px;border:1px solid}
+
+/* Section tabs */
+.sec-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem}
+.sec-tab{padding:7px 16px;border-radius:99px;font-family:var(--mono);font-size:11px;cursor:pointer;border:1px solid var(--border2);background:#fff;color:var(--text3);transition:all .15s;letter-spacing:.3px}
+.sec-tab:hover{border-color:var(--teal2);color:var(--teal)}
+.sec-tab.active{background:var(--teal2);color:#fff;border-color:var(--teal2)}
+
+/* ══ SEAT GRID ══ */
+.hall-wrap{overflow-x:auto;padding-bottom:12px}
+.hall-inner{display:inline-block;min-width:100%}
+.board{background:var(--ink2);color:var(--teal-mid);text-align:center;padding:13px 20px;border-radius:var(--r);font-family:var(--serif);font-size:15px;letter-spacing:.8px;margin-bottom:24px;border-bottom:2px solid var(--teal2);box-shadow:var(--shadow)}
+.col-lbl-row{display:flex;gap:5px;margin-bottom:6px;padding-left:28px}
+.col-l{width:66px;text-align:center;font-family:var(--mono);font-size:9px;letter-spacing:.8px;color:var(--text3);text-transform:uppercase}
+.grid-body{display:flex;gap:8px}
+.row-labels{display:flex;flex-direction:column;gap:5px;padding-top:2px}
+.row-l{height:66px;width:22px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:600;color:var(--text3)}
+.seat-rows{display:flex;flex-direction:column;gap:5px}
+.seat-row{display:flex;gap:5px}
+
+.seat{
+  width:66px;height:66px;border-radius:var(--r);border:1px solid var(--border);
+  background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;padding:4px;position:relative;
+  transition:transform .12s,box-shadow .12s,border-color .12s;user-select:none;
+}
+.seat:hover{transform:translateY(-2px) scale(1.04);box-shadow:var(--shadow-lg);z-index:2}
+.seat.empty{background:var(--slate2);border-style:dashed;border-color:var(--slate3);cursor:default;opacity:.5}
+.seat.empty:hover{transform:none;box-shadow:none}
+.seat.occ{background:var(--blue-pale);border-color:var(--blue-mid)}
+.seat.found{background:var(--teal-pale);border-color:var(--teal-mid);box-shadow:0 0 0 2px var(--teal2)}
+.seat-av{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#e0f2fe;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:8px;font-weight:500;margin-bottom:2px}
+.seat.found .seat-av{background:var(--teal);color:var(--teal-pale)}
+.seat-roll{font-family:var(--mono);font-size:8px;color:var(--blue);font-weight:600;text-align:center;line-height:1.2}
+.seat.found .seat-roll{color:var(--teal)}
+.seat-pos{font-family:var(--mono);font-size:7px;color:var(--text3);margin-top:2px}
+
+/* ══ ADMIT CARD ══ */
+.admit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.ac{
+  background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);
+  overflow:hidden;box-shadow:var(--shadow);
+}
+.ac-header{background:var(--ink2);padding:1.25rem 1.5rem;display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--teal2)}
+.ac-org{font-family:var(--serif);font-size:16px;color:#fff}
+.ac-type{font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.4);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.ac-num{font-family:var(--mono);font-size:20px;color:var(--teal2);font-weight:600}
+.ac-body{padding:1.25rem 1.5rem}
+.ac-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.ac-field{background:var(--slate);border-radius:8px;padding:10px 12px}
+.ac-fl{font-family:var(--mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:3px}
+.ac-fv{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--text)}
+.ac-seat{background:var(--teal2);color:#fff;border-radius:8px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.ac-seat-l{font-family:var(--mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;opacity:.8;margin-bottom:3px}
+.ac-seat-v{font-family:var(--serif);font-size:22px;font-weight:700}
+.ac-seat-pos{font-family:var(--mono);font-size:11px;opacity:.8}
+.ac-footer{padding:.75rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.ac-ft{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.5px}
+
+/* ══ UPLOAD ══ */
+.upload-zone{border:2px dashed var(--border2);border-radius:var(--r-lg);padding:3rem;text-align:center;cursor:pointer;transition:all .2s;background:#fff}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--teal2);background:var(--teal-pale)}
+.uz-icon{font-size:42px;opacity:.25;margin-bottom:12px}
+.uz-title{font-family:var(--serif);font-size:20px;color:var(--text);margin-bottom:6px}
+.uz-sub{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:.5px}
+
+/* ══ MODAL ══ */
+.modal-bg{position:fixed;inset:0;background:rgba(10,15,26,.65);display:flex;align-items:center;justify-content:center;z-index:500;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-bg.open{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:var(--r-xl);width:500px;max-width:94vw;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);border-top:3px solid var(--teal2);transform:translateY(14px);transition:transform .2s}
+.modal-bg.open .modal{transform:translateY(0)}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border)}
+.modal-title{font-family:var(--serif);font-size:20px;color:var(--text)}
+.modal-x{background:none;border:none;cursor:pointer;font-size:22px;color:var(--text3);transition:color .12s;padding:0 4px}
+.modal-x:hover{color:var(--text)}
+.modal-body{padding:1.5rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+
+/* Detail rows */
+.dr{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}
+.dr:last-child{border-bottom:none}
+.dk{font-family:var(--mono);font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--text3);width:110px;flex-shrink:0;padding-top:2px}
+.dv{font-size:13px;font-weight:500;color:var(--text)}
+
+/* ══ TOAST ══ */
+.toast-wrap{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:8px;z-index:999}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--r);background:var(--ink2);color:#fff;font-family:var(--mono);font-size:12px;box-shadow:var(--shadow-lg);border-left:3px solid var(--teal2);min-width:240px;animation:t-in .2s ease}
+.toast.ok{border-left-color:#4ade80}
+.toast.err{border-left-color:#f87171}
+@keyframes t-in{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* Empty */
+.empty{text-align:center;padding:3.5rem 1rem;color:var(--text3)}
+.empty-ic{font-size:46px;opacity:.2;display:block;margin-bottom:14px}
+.empty-t{font-family:var(--serif);font-size:22px;color:var(--text2);margin-bottom:6px}
+.empty-s{font-family:var(--mono);font-size:11px;letter-spacing:.5px}
+
+/* Highlight result */
+.search-result-box{background:var(--teal-pale);border:1px solid var(--teal-mid);border-radius:var(--r-lg);padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:none}
+.search-result-box.show{display:block}
+
+/* Print */
+@media print{
+  #login-screen,.topbar,.sidebar,.tabbar,.toolbar,.btn-row,.legend,.sec-tabs,.no-print,
+  .sb-actions{display:none!important}
+  .layout{display:block}
+  .main-area{overflow:visible}
+  .tab-panel{display:block!important}
+  .tab-content{padding:0}
+  .hc:hover{transform:none}
+}
+
+/* Responsive */
+@media(max-width:768px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .tab-content{padding:1rem}
+  .g2,.g3{grid-template-columns:1fr}
+  .tb-date{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon">E</div>
+      <div class="login-title">ExamSeat Pro</div>
+      <div class="login-sub">Seating Management System</div>
+    </div>
+    <div class="login-field">
+      <label>Username</label>
+      <input type="text" id="l-user" placeholder="admin" value="admin">
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="l-pass" placeholder="••••••••" value="admin123">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Sign In →</button>
+    <div id="login-error">Invalid username or password</div>
+    <div class="login-hint">Default: admin / admin123</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ APP ══ -->
+<div id="app">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="tb-brand">
+    <div class="tb-icon">E</div>
+    <div>
+      <div class="tb-name">ExamSeat Pro</div>
+      <div class="tb-sub">Examination Seating System</div>
+    </div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-date" id="tb-date"></div>
+    <div class="tb-user" id="tb-user">Admin</div>
+    <button class="tb-logout" onclick="doLogout()">Logout</button>
+  </div>
+</header>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-section">
+    <div class="sb-label">Menu</div>
+    <button class="nav-btn active" onclick="gotoTab('dashboard',this)"><span class="nav-ic">🏠</span>Dashboard</button>
+    <button class="nav-btn" onclick="gotoTab('halls',this)"><span class="nav-ic">🏛</span>Halls &amp; Sections<span class="nav-badge" id="nb-halls">0</span></button>
+    <button class="nav-btn" onclick="gotoTab('students',this)"><span class="nav-ic">👥</span>Students<span class="nav-badge" id="nb-stu">0</span></button>
+    <button class="nav-btn" onclick="gotoTab('seating',this)"><span class="nav-ic">🪑</span>Seating Chart</button>
+    <button class="nav-btn" onclick="gotoTab('search',this)"><span class="nav-ic">🔍</span>Search Seat</button>
+    <button class="nav-btn" onclick="gotoTab('admitcards',this)"><span class="nav-ic">🎫</span>Admit Cards</button>
+    <button class="nav-btn" onclick="gotoTab('upload',this)"><span class="nav-ic">📤</span>Upload Roll List</button>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Halls</div>
+    <div class="sb-halls" id="sb-halls-list"></div>
+  </div>
+  <div class="sb-actions">
+    <button class="btn btn-teal btn-full" onclick="generateAllSeating()">⚡ Generate Seating</button>
+    <button class="btn btn-outline btn-full btn-sm" onclick="exportCSV()">📥 Export CSV</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main-area">
+  <nav class="tabbar">
+    <button class="tab-btn active" onclick="gotoTab('dashboard',this)">Dashboard</button>
+    <button class="tab-btn" onclick="gotoTab('halls',this)">Halls</button>
+    <button class="tab-btn" onclick="gotoTab('students',this)">Students</button>
+    <button class="tab-btn" onclick="gotoTab('seating',this)">Seating</button>
+    <button class="tab-btn" onclick="gotoTab('search',this)">Search</button>
+    <button class="tab-btn" onclick="gotoTab('admitcards',this)">Admit Cards</button>
+    <button class="tab-btn" onclick="gotoTab('upload',this)">Upload</button>
+  </nav>
+
+  <div class="tab-content">
+
+    <!-- ══ 1. DASHBOARD ══ -->
+    <div class="tab-panel active" id="panel-dashboard">
+      <div class="pg-hdr">
+        <div>
+          <div class="pg-title">Dashboard Overview</div>
+          <div class="pg-sub">Welcome back — here's the full picture</div>
+        </div>
+        <div class="btn-row no-print">
+          <button class="btn btn-teal btn-lg" onclick="generateAllSeating()">⚡ Generate All Seatings</button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="sc t"><div class="sc-n" id="d-total">0</div><div class="sc-l">Total Students</div></div>
+        <div class="sc g"><div class="sc-n" id="d-assigned">0</div><div class="sc-l">Assigned</div></div>
+        <div class="sc r"><div class="sc-n" id="d-unassigned">0</div><div class="sc-l">Unassigned</div></div>
+        <div class="sc b"><div class="sc-n" id="d-capacity">0</div><div class="sc-l">Total Capacity</div></div>
+        <div class="sc a"><div class="sc-n" id="d-halls">0</div><div class="sc-l">Halls</div></div>
+      </div>
+      <div class="pg-hdr" style="margin-bottom:1rem"><div class="pg-title" style="font-size:20px">Hall Status</div></div>
+      <div class="hall-grid" id="d-hall-cards"></div>
+      <div class="card">
+        <div class="card-hdr">📋 Recent Students</div>
+        <div class="tbl-box">
+          <table><thead><tr><th>Admit Card</th><th>Roll No</th><th>Name</th><th>Hall</th><th>Section</th><th>Seat</th></tr></thead>
+          <tbody id="d-recent"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 2. HALLS ══ -->
+    <div class="tab-panel" id="panel-halls">
+      <div class="pg-hdr">
+        <div><div class="pg-title">Halls &amp; Sections</div><div class="pg-sub">Manage examination halls — Sections A, B, C, D</div></div>
+        <button class="btn btn-teal" onclick="openModal('m-hall')">+ Add Hall</button>
+      </div>
+      <div class="hall-grid" id="halls-cards"></div>
+      <div class="card">
+        <div class="card-hdr">🏛 Hall Configuration Table</div>
+        <div class="tbl-box">
+          <table><thead><tr><th>Hall</th><th>Section</th><th>Rows</th><th>Cols</th><th>Capacity</th><th>Occupied</th><th>Vacant</th><th>Fill %</th><th>Actions</th></tr></thead>
+          <tbody id="halls-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 3. STUDENTS ══ -->
+    <div class="tab-panel" id="panel-students">
+      <div class="pg-hdr">
+        <div><div class="pg-title">Student Management</div><div class="pg-sub" id="stu-sub">0 students enrolled</div></div>
+        <div class="btn-row">
+          <button class="btn btn-teal" onclick="openModal('m-student')">+ Add Student</button>
+          <button class="btn btn-outline btn-sm" onclick="bulkSample()">+20 Sample</button>
+          <button class="btn btn-danger btn-sm" onclick="clearStudents()">✕ Clear All</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="search-bar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="stu-q" placeholder="Search name, roll, admit card…" oninput="renderStudents()">
+        </div>
+        <select id="stu-hall-f" onchange="renderStudents()" style="padding:9px 12px;border:1px solid var(--border);border-radius:var(--r);font-family:var(--mono);font-size:12px;outline:none;background:#fff">
+          <option value="">All Halls</option>
+        </select>
+        <select id="stu-sec-f" onchange="renderStudents()" style="padding:9px 12px;border:1px solid var(--border);border-radius:var(--r);font-family:var(--mono);font-size:12px;outline:none;background:#fff">
+          <option value="">All Sections</option>
+          <option>Section A</option><option>Section B</option><option>Section C</option><option>Section D</option>
+        </select>
+      </div>
+      <div class="tbl-box">
+        <table><thead><tr><th>#</th><th>Admit Card</th><th>Roll No</th><th>Name</th><th>Hall</th><th>Section</th><th>Subject</th><th>Seat</th><th>Actions</th></tr></thead>
+        <tbody id="stu-tbody"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ══ 4. SEATING CHART ══ -->
+    <div class="tab-panel" id="panel-seating">
+      <div class="pg-hdr">
+        <div><div class="pg-title">Seating Chart</div><div class="pg-sub">Visual seat allocation — click any seat for details</div></div>
+        <div class="btn-row no-print">
+          <button class="btn btn-teal" onclick="generateAllSeating()">⚡ Generate</button>
+          <button class="btn btn-outline btn-sm" onclick="shuffleHall()">🔀 Reshuffle Hall</button>
+          <button class="btn btn-outline btn-sm" onclick="window.print()">🖨 Print</button>
+        </div>
+      </div>
+      <div class="sec-tabs" id="hall-tabs"></div>
+      <div class="toolbar">
+        <div class="search-bar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="seat-q" placeholder="Search roll / admit card / name…" oninput="doSeatSearch(this.value)">
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="clearSeatSearch()">Clear</button>
+      </div>
+      <div class="legend">
+        <div class="li"><div class="ld" style="background:var(--blue-pale);border-color:var(--blue-mid)"></div>Occupied</div>
+        <div class="li"><div class="ld" style="background:var(--teal-pale);border-color:var(--teal-mid)"></div>Search Match</div>
+        <div class="li"><div class="ld" style="background:var(--slate2);border-color:var(--slate3);border-style:dashed"></div>Vacant</div>
+      </div>
+      <div id="seating-area"></div>
+    </div>
+
+    <!-- ══ 5. SEARCH SEAT ══ -->
+    <div class="tab-panel" id="panel-search">
+      <div class="pg-hdr">
+        <div><div class="pg-title">Search Student Seat</div><div class="pg-sub">Find exact seat location by roll number or admit card</div></div>
+      </div>
+      <div class="card" style="max-width:600px">
+        <div class="card-hdr">🔍 Search</div>
+        <div class="field">
+          <label>Roll Number / Admit Card / Name</label>
+          <input type="text" id="srch-q" placeholder="Enter roll number, admit card, or student name…" style="padding:12px 14px;font-size:14px">
+        </div>
+        <button class="btn btn-teal btn-lg" onclick="doSearch()">Search →</button>
+      </div>
+      <div class="search-result-box" id="srch-result"></div>
+      <div id="srch-list"></div>
+    </div>
+
+    <!-- ══ 6. ADMIT CARDS ══ -->
+    <div class="tab-panel" id="panel-admitcards">
+      <div class="pg-hdr">
+        <div><div class="pg-title">Admit Cards</div><div class="pg-sub">Printable student admission cards with seat details</div></div>
+        <div class="btn-row no-print">
+          <button class="btn btn-teal" onclick="renderAdmitCards()">🔄 Refresh</button>
+          <button class="btn btn-outline btn-sm" onclick="window.print()">🖨 Print All</button>
+        </div>
+      </div>
+      <div class="admit-grid" id="admit-grid"></div>
+    </div>
+
+    <!-- ══ 7. UPLOAD ══ -->
+    <div class="tab-panel" id="panel-upload">
+      <div class="pg-hdr">
+        <div><div class="pg-title">Upload Roll List</div><div class="pg-sub">Bulk import students via Excel / CSV file</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:2rem">
+        <div>
+          <div class="upload-zone" id="uz" onclick="document.getElementById('file-inp').click()" ondragover="dzOver(event)" ondragleave="dzOut()" ondrop="dzDrop(event)">
+            <div class="uz-icon">📤</div>
+            <div class="uz-title">Drop CSV / Excel file here</div>
+            <div class="uz-sub" style="margin-top:6px">or click to browse files</div>
+            <input type="file" id="file-inp" accept=".csv,.xls,.xlsx" style="display:none" onchange="handleFile(this.files[0])">
+          </div>
+          <div id="uz-status" style="margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--text3)"></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-hdr">📋 Required CSV Format</div>
+          <p style="font-family:var(--mono);font-size:11px;color:var(--text3);margin-bottom:12px">Columns (header row required):</p>
+          <div style="background:var(--ink2);border-radius:var(--r);padding:1rem;font-family:var(--mono);font-size:11px;color:var(--teal-mid);line-height:2">
+            admit_card, roll_no, name, hall, subject<br>
+            <span style="color:rgba(255,255,255,.3)">AC001, R001, Aarav Sharma, Hall A, CS101</span><br>
+            <span style="color:rgba(255,255,255,.3)">AC002, R002, Priya Patel, Hall B, MA102</span>
+          </div>
+          <button class="btn btn-outline btn-sm btn-full" style="margin-top:12px" onclick="dlSample()">⬇ Download Sample CSV</button>
+        </div>
+      </div>
+      <div id="preview-wrap" style="display:none">
+        <div class="pg-hdr">
+          <div class="pg-title" style="font-size:20px">Preview <span id="preview-count" style="font-family:var(--mono);font-size:14px;color:var(--text3)"></span></div>
+          <div class="btn-row">
+            <button class="btn btn-teal" onclick="importAll()">✓ Import All</button>
+            <button class="btn btn-danger btn-sm" onclick="cancelImport()">✕ Cancel</button>
+          </div>
+        </div>
+        <div class="tbl-box">
+          <table><thead><tr><th>#</th><th>Admit Card</th><th>Roll No</th><th>Name</th><th>Hall</th><th>Subject</th><th>Status</th></tr></thead>
+          <tbody id="preview-tbody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tab-content -->
+</main>
+</div><!-- /layout -->
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════ MODALS ══ -->
+
+<!-- Add Student -->
+<div class="modal-bg" id="m-student" onclick="if(event.target===this)closeModal('m-student')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title" id="m-stu-title">Add Student</span>
+      <button class="modal-x" onclick="closeModal('m-student')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="m-stu-id">
+      <div class="g2">
+        <div class="field"><label>Admit Card No.</label><input type="text" id="m-admit" placeholder="e.g. AC2024001"></div>
+        <div class="field"><label>Roll Number</label><input type="text" id="m-roll" placeholder="e.g. R001"></div>
+      </div>
+      <div class="field"><label>Full Name</label><input type="text" id="m-name" placeholder="Student full name"></div>
+      <div class="g2">
+        <div class="field"><label>Hall</label><select id="m-hall"></select></div>
+        <div class="field"><label>Subject</label><input type="text" id="m-subj" placeholder="e.g. CS101"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('m-student')">Cancel</button>
+      <button class="btn btn-teal" onclick="saveStudent()">Save Student</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Hall -->
+<div class="modal-bg" id="m-hall" onclick="if(event.target===this)closeModal('m-hall')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title" id="m-hall-title">Add Hall</span>
+      <button class="modal-x" onclick="closeModal('m-hall')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="m-hall-id">
+      <div class="g2">
+        <div class="field"><label>Hall Name</label><input type="text" id="m-hname" placeholder="e.g. Hall E"></div>
+        <div class="field"><label>Section</label>
+          <select id="m-hsec"><option>Section A</option><option>Section B</option><option>Section C</option><option>Section D</option></select>
+        </div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>Number of Rows</label><input type="number" id="m-hrows" value="5" min="1" max="15"></div>
+        <div class="field"><label>Number of Columns</label><input type="number" id="m-hcols" value="6" min="1" max="12"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('m-hall')">Cancel</button>
+      <button class="btn btn-teal" onclick="saveHall()">Save Hall</button>
+    </div>
+  </div>
+</div>
+
+<!-- Seat Detail -->
+<div class="modal-bg" id="m-seat" onclick="if(event.target===this)closeModal('m-seat')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title" id="m-seat-title">Seat Details</span>
+      <button class="modal-x" onclick="closeModal('m-seat')">×</button>
+    </div>
+    <div class="modal-body" id="m-seat-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('m-seat')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+/* ══════════════════════════════════
+   AUTH
+══════════════════════════════════ */
+const CREDS = { admin:'admin123', teacher:'exam2024' };
+let currentUser = null;
+
+function doLogin(){
+  const u=document.getElementById('l-user').value.trim();
+  const p=document.getElementById('l-pass').value.trim();
+  if(CREDS[u]===p){
+    currentUser=u;
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app').style.display='block';
+    document.getElementById('tb-user').textContent=u.charAt(0).toUpperCase()+u.slice(1);
+    document.getElementById('tb-date').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+    refreshAll();
+    toast('Welcome back, '+u+'!','ok');
+  } else {
+    document.getElementById('login-error').style.display='block';
+    setTimeout(()=>document.getElementById('login-error').style.display='none',2500);
+  }
+}
+
+function doLogout(){
+  if(!confirm('Log out?')) return;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  currentUser=null;
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('login-screen').style.display!=='none') doLogin();
+});
+
+/* ══════════════════════════════════
+   STATE
+══════════════════════════════════ */
+let halls=[
+  {id:'h1',name:'Hall A',section:'Section A',rows:5,cols:6,seatMap:[]},
+  {id:'h2',name:'Hall B',section:'Section B',rows:5,cols:6,seatMap:[]},
+  {id:'h3',name:'Hall C',section:'Section C',rows:4,cols:5,seatMap:[]},
+  {id:'h4',name:'Hall D',section:'Section D',rows:4,cols:6,seatMap:[]},
+];
+let students=[];
+let activeHall='h1';
+let previewRows=[];
+
+/* ══════════════════════════════════
+   HELPERS
+══════════════════════════════════ */
+const uid=()=>'id'+Math.random().toString(36).substr(2,9);
+const slbl=(r,c)=>String.fromCharCode(65+r)+(c+1);
+const ini=n=>n.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+const gHall=id=>halls.find(h=>h.id===id);
+const cap=h=>h.rows*h.cols;
+const occ=h=>students.filter(s=>s.hallId===h.id&&s.seat).length;
+
+function toast(msg,type=''){
+  const w=document.getElementById('toasts');
+  const el=document.createElement('div');
+  el.className='toast '+(type==='ok'?'ok':type==='err'?'err':'');
+  el.innerHTML='<span>'+(type==='ok'?'✓':type==='err'?'✗':'·')+'</span>'+msg;
+  w.appendChild(el);
+  setTimeout(()=>el.remove(),3200);
+}
+
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+/* ══════════════════════════════════
+   TABS
+══════════════════════════════════ */
+function gotoTab(name,btn){
+  document.querySelectorAll('.tab-btn,.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  // Activate matching buttons
+  document.querySelectorAll('.tab-btn').forEach(b=>{if(b.textContent.toLowerCase().includes(name.replace('admitcards','admit').replace('search','search').substring(0,5))) b.classList.add('active')});
+  document.querySelectorAll('.nav-btn').forEach(b=>{if(b.textContent.toLowerCase().includes(name.replace('admitcards','admit').replace('search','search').substring(0,5))) b.classList.add('active')});
+  if(btn) btn.classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name==='dashboard') renderDashboard();
+  if(name==='halls')     renderHallsPanel();
+  if(name==='students')  renderStudents();
+  if(name==='seating')   renderSeating();
+  if(name==='admitcards') renderAdmitCards();
+}
+
+/* ══════════════════════════════════
+   HALLS CRUD
+══════════════════════════════════ */
+function openAddHall(){ document.getElementById('m-hall-title').textContent='Add Hall'; document.getElementById('m-hall-id').value=''; document.getElementById('m-hname').value=''; openModal('m-hall'); }
+function openEditHall(id){
+  const h=gHall(id); if(!h) return;
+  document.getElementById('m-hall-title').textContent='Edit Hall';
+  document.getElementById('m-hall-id').value=id;
+  document.getElementById('m-hname').value=h.name;
+  document.getElementById('m-hsec').value=h.section;
+  document.getElementById('m-hrows').value=h.rows;
+  document.getElementById('m-hcols').value=h.cols;
+  openModal('m-hall');
+}
+
+function saveHall(){
+  const id=document.getElementById('m-hall-id').value;
+  const name=document.getElementById('m-hname').value.trim();
+  const section=document.getElementById('m-hsec').value;
+  const rows=+document.getElementById('m-hrows').value||5;
+  const cols=+document.getElementById('m-hcols').value||6;
+  if(!name){toast('Hall name required','err');return;}
+  if(id){
+    const h=gHall(id); if(h){h.name=name;h.section=section;h.rows=rows;h.cols=cols;}
+    toast('Hall updated','ok');
+  } else {
+    halls.push({id:uid(),name,section,rows,cols,seatMap:[]});
+    toast('Hall "'+name+'" added','ok');
+  }
+  closeModal('m-hall');
+  refreshAll();
+}
+
+function deleteHall(id){
+  const h=gHall(id); if(!h) return;
+  if(!confirm('Delete "'+h.name+'"? Students will be unassigned.')) return;
+  halls=halls.filter(x=>x.id!==id);
+  students.forEach(s=>{if(s.hallId===id){s.hallId='';s.seat=null;}});
+  refreshAll();
+  toast('Hall deleted');
+}
+
+function renderSbHalls(){
+  document.getElementById('sb-halls-list').innerHTML=halls.map(h=>{
+    const c=cap(h),o=occ(h),p=c>0?Math.round(o/c*100):0;
+    return `<div class="sb-hall ${h.id===activeHall?'active':''}" onclick="setActiveHall('${h.id}')">
+      <div class="sb-hall-name">${h.name}</div>
+      <div class="sb-hall-meta">${h.section} · ${o}/${c} seats</div>
+      <div class="sb-hall-bar"><div class="sb-hall-fill" style="width:${p}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function setActiveHall(id){ activeHall=id; renderSbHalls(); renderSeating(); }
+
+function renderHallsPanel(){
+  document.getElementById('halls-cards').innerHTML=halls.map(h=>{
+    const c=cap(h),o=occ(h),p=c>0?Math.round(o/c*100):0;
+    return `<div class="hc ${h.id===activeHall?'act':''}" onclick="setActiveHall('${h.id}');gotoTab('seating')">
+      <div class="hc-top"><div class="hc-name">${h.name}</div><span class="hc-sec">${h.section}</span></div>
+      <div class="hc-nums">
+        <div class="hc-num"><div class="n">${c}</div><div class="l">Seats</div></div>
+        <div class="hc-num"><div class="n" style="color:var(--green)">${o}</div><div class="l">Filled</div></div>
+        <div class="hc-num"><div class="n" style="color:var(--red)">${c-o}</div><div class="l">Vacant</div></div>
+      </div>
+      <div class="hc-bar"><div class="hc-fill" style="width:${p}%"></div></div>
+    </div>`;
+  }).join('');
+  document.getElementById('halls-tbody').innerHTML=halls.map(h=>{
+    const c=cap(h),o=occ(h),p=c>0?Math.round(o/c*100):0;
+    return `<tr>
+      <td style="font-weight:600">${h.name}</td>
+      <td><span class="pill p-teal">${h.section}</span></td>
+      <td class="mono">${h.rows}</td><td class="mono">${h.cols}</td>
+      <td class="mono">${c}</td>
+      <td class="mono" style="color:var(--green)">${o}</td>
+      <td class="mono" style="color:var(--red)">${c-o}</td>
+      <td class="mono">${p}%</td>
+      <td>
+        <button class="btn btn-amber btn-sm" onclick="openEditHall('${h.id}')">✏ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteHall('${h.id}')">🗑 Del</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════
+   STUDENTS CRUD
+══════════════════════════════════ */
+function openAddStudent(){
+  document.getElementById('m-stu-title').textContent='Add Student';
+  document.getElementById('m-stu-id').value='';
+  ['m-admit','m-roll','m-name','m-subj'].forEach(i=>document.getElementById(i).value='');
+  populateHallSelect('m-hall');
+  openModal('m-student');
+}
+
+function openEditStudent(id){
+  const s=students.find(x=>x.id===id); if(!s) return;
+  document.getElementById('m-stu-title').textContent='Edit Student';
+  document.getElementById('m-stu-id').value=id;
+  document.getElementById('m-admit').value=s.admit;
+  document.getElementById('m-roll').value=s.roll;
+  document.getElementById('m-name').value=s.name;
+  document.getElementById('m-subj').value=s.subject;
+  populateHallSelect('m-hall',s.hallId);
+  openModal('m-student');
+}
+
+function populateHallSelect(selId,val=''){
+  const sel=document.getElementById(selId);
+  sel.innerHTML=halls.map(h=>`<option value="${h.id}" ${h.id===val?'selected':''}>${h.name} (${h.section})</option>`).join('');
+}
+
+function saveStudent(){
+  const id=document.getElementById('m-stu-id').value;
+  const admit=document.getElementById('m-admit').value.trim();
+  const roll=document.getElementById('m-roll').value.trim();
+  const name=document.getElementById('m-name').value.trim();
+  const hallId=document.getElementById('m-hall').value;
+  const subject=document.getElementById('m-subj').value.trim()||'General';
+  if(!admit||!roll||!name){toast('Admit card, roll, and name required','err');return;}
+  if(id){
+    const s=students.find(x=>x.id===id);
+    if(s){s.admit=admit;s.roll=roll;s.name=name;s.hallId=hallId;s.subject=subject;}
+    toast('Student updated','ok');
+  } else {
+    if(students.find(s=>s.roll===roll)){toast('Roll number already exists','err');return;}
+    students.push({id:uid(),admit,roll,name,hallId,subject,seat:null});
+    toast(name+' enrolled','ok');
+  }
+  closeModal('m-student');
+  refreshAll();
+}
+
+function deleteStudent(id){
+  const s=students.find(x=>x.id===id);
+  if(!s||!confirm('Remove '+s.name+'?')) return;
+  students=students.filter(x=>x.id!==id);
+  refreshAll();
+  toast('Student removed');
+}
+
+function clearStudents(){
+  if(!students.length||!confirm('Remove ALL students?')) return;
+  students=[];halls.forEach(h=>h.seatMap=[]);
+  refreshAll();toast('All students cleared');
+}
+
+function bulkSample(){
+  const subs=['CS101','MA102','PH103','CH104','EN105','ECE201','ME301'];
+  const fn=['Aarav','Priya','Rohan','Sneha','Arjun','Kavya','Vikram','Ananya','Rahul','Divya','Amit','Neha','Suresh','Pooja','Kiran','Meera','Raj','Sita','Dev','Lata'];
+  const ln=['Sharma','Patel','Singh','Kumar','Gupta','Joshi','Reddy','Nair','Verma','Shah'];
+  const base=students.length;
+  for(let i=0;i<20;i++){
+    const n=base+i+1;
+    const h=halls[Math.floor(Math.random()*halls.length)];
+    students.push({id:uid(),admit:'AC'+String(n).padStart(4,'0'),roll:'R'+String(n).padStart(3,'0'),
+      name:fn[~~(Math.random()*fn.length)]+' '+ln[~~(Math.random()*ln.length)],
+      hallId:h.id,subject:subs[~~(Math.random()*subs.length)],seat:null});
+  }
+  refreshAll();toast('20 sample students added','ok');
+}
+
+function renderStudents(){
+  const q=(document.getElementById('stu-q')?.value||'').toLowerCase();
+  const hf=document.getElementById('stu-hall-f')?.value||'';
+  const sf=document.getElementById('stu-sec-f')?.value||'';
+  // Repopulate hall filter
+  const sel=document.getElementById('stu-hall-f');
+  if(sel){ const cv=sel.value; sel.innerHTML='<option value="">All Halls</option>'+halls.map(h=>`<option value="${h.id}">${h.name}</option>`).join(''); sel.value=cv; }
+  let list=[...students].sort((a,b)=>a.roll.localeCompare(b.roll));
+  if(q) list=list.filter(s=>s.name.toLowerCase().includes(q)||s.roll.toLowerCase().includes(q)||s.admit.toLowerCase().includes(q));
+  if(hf) list=list.filter(s=>s.hallId===hf);
+  if(sf){ list=list.filter(s=>{ const h=gHall(s.hallId); return h&&h.section===sf; }); }
+  document.getElementById('stu-sub').textContent=students.length+' students enrolled';
+  document.getElementById('nb-stu').textContent=students.length;
+  const tb=document.getElementById('stu-tbody');
+  if(!list.length){ tb.innerHTML='<tr><td colspan="9" style="text-align:center;padding:2.5rem;color:var(--text3);font-family:var(--mono);font-size:12px">No students found.</td></tr>'; return; }
+  tb.innerHTML=list.map((s,i)=>{
+    const h=gHall(s.hallId);
+    return `<tr>
+      <td class="mono" style="color:var(--text3)">${i+1}</td>
+      <td><span class="pill p-teal">${s.admit}</span></td>
+      <td class="mono">${s.roll}</td>
+      <td style="font-weight:500">${s.name}</td>
+      <td>${h?h.name:'—'}</td>
+      <td>${h?`<span class="pill p-blue">${h.section}</span>`:'—'}</td>
+      <td class="mono">${s.subject}</td>
+      <td>${s.seat?`<span class="pill p-green">${s.seat.label}</span>`:`<span class="pill p-gray">—</span>`}</td>
+      <td>
+        <button class="btn btn-amber btn-sm" onclick="openEditStudent('${s.id}')">✏</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">🗑</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════
+   SEATING GENERATION
+══════════════════════════════════ */
+function generateAllSeating(){
+  let total=0;
+  for(const h of halls){
+    const hs=students.filter(s=>s.hallId===h.id);
+    if(!hs.length) continue;
+    hs.forEach(s=>s.seat=null);
+    const sh=[...hs].sort(()=>Math.random()-.5);
+    h.seatMap=Array.from({length:h.rows},()=>Array(h.cols).fill(null));
+    let i=0;
+    for(let r=0;r<h.rows&&i<sh.length;r++)
+      for(let c=0;c<h.cols&&i<sh.length;c++){
+        h.seatMap[r][c]=sh[i].id;
+        sh[i].seat={row:r,col:c,label:slbl(r,c),hallId:h.id};
+        i++;total++;
+      }
+  }
+  refreshAll();renderSeating();
+  toast(total+' students assigned to seats','ok');
+}
+
+function shuffleHall(){
+  const h=gHall(activeHall); if(!h){toast('Select a hall first','err');return;}
+  const hs=students.filter(s=>s.hallId===h.id);
+  if(!hs.length){toast('No students in this hall','err');return;}
+  hs.forEach(s=>s.seat=null);
+  const sh=[...hs].sort(()=>Math.random()-.5);
+  h.seatMap=Array.from({length:h.rows},()=>Array(h.cols).fill(null));
+  let i=0;
+  for(let r=0;r<h.rows&&i<sh.length;r++)
+    for(let c=0;c<h.cols&&i<sh.length;c++){
+      h.seatMap[r][c]=sh[i].id;
+      sh[i].seat={row:r,col:c,label:slbl(r,c),hallId:h.id};
+      i++;
+    }
+  renderSeating();toast('Hall shuffled','ok');
+}
+
+/* ══════════════════════════════════
+   SEATING RENDER
+══════════════════════════════════ */
+function renderSeating(){
+  // Hall tabs
+  document.getElementById('hall-tabs').innerHTML=halls.map(h=>
+    `<button class="sec-tab ${h.id===activeHall?'active':''}" onclick="setActiveHall('${h.id}')">${h.name} <span style="opacity:.6;font-size:9px">${h.section}</span></button>`
+  ).join('');
+
+  const h=gHall(activeHall);
+  const area=document.getElementById('seating-area');
+  if(!h){area.innerHTML='<div class="empty"><span class="empty-ic">🏛</span><div class="empty-t">Select a Hall</div></div>';return;}
+  if(!h.seatMap.length){
+    area.innerHTML=`<div class="empty"><span class="empty-ic">🪑</span><div class="empty-t">No Seating for ${h.name}</div><div class="empty-s">Click ⚡ Generate to assign seats</div></div>`;return;
+  }
+  const byId={};students.forEach(s=>byId[s.id]=s);
+  const c=cap(h),o=occ(h);
+  let html=`<div class="stats-row" style="margin-bottom:1.5rem">
+    <div class="sc t" style="cursor:default"><div class="sc-n">${c}</div><div class="sc-l">Total Seats</div></div>
+    <div class="sc g" style="cursor:default"><div class="sc-n">${o}</div><div class="sc-l">Occupied</div></div>
+    <div class="sc r" style="cursor:default"><div class="sc-n">${c-o}</div><div class="sc-l">Vacant</div></div>
+    <div class="sc b" style="cursor:default"><div class="sc-n">${h.rows}×${h.cols}</div><div class="sc-l">Layout</div></div>
+  </div>
+  <div class="hall-wrap"><div class="hall-inner">
+  <div class="board">▬ ${h.name} &nbsp;·&nbsp; ${h.section} &nbsp;·&nbsp; FRONT / BLACKBOARD ▬</div>
+  <div class="col-lbl-row"><div style="width:22px"></div>`;
+  for(let c2=0;c2<h.cols;c2++) html+=`<div class="col-l">Col ${c2+1}</div>`;
+  html+=`</div><div class="grid-body"><div class="row-labels">`;
+  for(let r=0;r<h.rows;r++) html+=`<div class="row-l">${String.fromCharCode(65+r)}</div>`;
+  html+=`</div><div class="seat-rows">`;
+  for(let r=0;r<h.rows;r++){
+    html+=`<div class="seat-row">`;
+    for(let c2=0;c2<h.cols;c2++){
+      const sid=h.seatMap[r]?.[c2],lbl=slbl(r,c2);
+      if(sid&&byId[sid]){
+        const s=byId[sid];
+        html+=`<div class="seat occ" data-sid="${sid}" onclick="showSeatDetail('${sid}')">
+          <div class="seat-av">${ini(s.name)}</div>
+          <div class="seat-roll">${s.roll}</div>
+          <div class="seat-pos">${lbl}</div>
+        </div>`;
+      } else {
+        html+=`<div class="seat empty"><div style="font-size:18px;opacity:.15">○</div><div class="seat-pos">${lbl}</div></div>`;
+      }
+    }
+    html+=`</div>`;
+  }
+  html+=`</div></div></div></div>`;
+  area.innerHTML=html;
+}
+
+function showSeatDetail(sid){
+  const s=students.find(x=>x.id===sid); if(!s) return;
+  const h=gHall(s.hallId);
+  document.getElementById('m-seat-title').textContent='Seat '+s.seat.label;
+  document.getElementById('m-seat-body').innerHTML=`
+    <div class="dr"><span class="dk">Admit Card</span><span class="dv"><span class="pill p-teal">${s.admit}</span></span></div>
+    <div class="dr"><span class="dk">Roll Number</span><span class="dv" style="font-family:var(--mono)">${s.roll}</span></div>
+    <div class="dr"><span class="dk">Name</span><span class="dv">${s.name}</span></div>
+    <div class="dr"><span class="dk">Subject</span><span class="dv">${s.subject}</span></div>
+    <div class="dr"><span class="dk">Hall</span><span class="dv">${h?h.name:'—'}</span></div>
+    <div class="dr"><span class="dk">Section</span><span class="dv">${h?`<span class="pill p-blue">${h.section}</span>`:'—'}</span></div>
+    <div class="dr"><span class="dk">Seat</span><span class="dv"><span class="pill p-green">${s.seat.label}</span></span></div>
+    <div class="dr"><span class="dk">Row</span><span class="dv">Row ${String.fromCharCode(65+s.seat.row)} (${s.seat.row+1})</span></div>
+    <div class="dr"><span class="dk">Column</span><span class="dv">Column ${s.seat.col+1}</span></div>
+  `;
+  openModal('m-seat');
+}
+
+function doSeatSearch(q){
+  document.querySelectorAll('.seat.found').forEach(el=>el.classList.remove('found'));
+  if(!q.trim()) return;
+  const ql=q.toLowerCase();
+  document.querySelectorAll('.seat.occ').forEach(el=>{
+    const s=students.find(x=>x.id===el.dataset.sid);
+    if(s&&(s.name.toLowerCase().includes(ql)||s.roll.toLowerCase().includes(ql)||s.admit.toLowerCase().includes(ql)))
+      el.classList.add('found');
+  });
+}
+
+function clearSeatSearch(){ document.getElementById('seat-q').value=''; document.querySelectorAll('.seat.found').forEach(el=>el.classList.remove('found')); }
+
+/* ══════════════════════════════════
+   SEARCH PANEL
+══════════════════════════════════ */
+function doSearch(){
+  const q=document.getElementById('srch-q').value.trim().toLowerCase();
+  const rb=document.getElementById('srch-result');
+  const sl=document.getElementById('srch-list');
+  if(!q){toast('Enter a search term','err');return;}
+  const found=students.filter(s=>s.roll.toLowerCase().includes(q)||s.admit.toLowerCase().includes(q)||s.name.toLowerCase().includes(q));
+  if(!found.length){
+    rb.className='search-result-box show';
+    rb.innerHTML=`<div style="color:var(--red);font-family:var(--mono);font-size:13px">❌ No student found matching "${q}"</div>`;
+    sl.innerHTML='';return;
+  }
+  rb.className='search-result-box show';
+  rb.innerHTML=`<div style="font-family:var(--mono);font-size:12px;color:var(--teal)">✓ ${found.length} result${found.length>1?'s':''} found</div>`;
+  sl.innerHTML=found.map(s=>{
+    const h=gHall(s.hallId);
+    return `<div class="card" style="margin-bottom:1rem">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div style="width:50px;height:50px;border-radius:50%;background:var(--teal2);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:16px;font-weight:600;flex-shrink:0">${ini(s.name)}</div>
+        <div style="flex:1">
+          <div style="font-family:var(--serif);font-size:18px;color:var(--text)">${s.name}</div>
+          <div style="font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:2px">${s.roll} · ${s.admit} · ${s.subject}</div>
+        </div>
+        ${s.seat?`<span class="pill p-green" style="font-size:14px;padding:6px 16px">${s.seat.label}</span>`:`<span class="pill p-gray">Unassigned</span>`}
+      </div>
+      ${s.seat?`
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:1rem">
+        <div style="background:var(--teal-pale);border:1px solid rgba(15,118,110,.2);border-radius:8px;padding:12px">
+          <div style="font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:4px">Hall</div>
+          <div style="font-weight:600">${h?h.name:'—'}</div>
+        </div>
+        <div style="background:var(--teal-pale);border:1px solid rgba(15,118,110,.2);border-radius:8px;padding:12px">
+          <div style="font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:4px">Section</div>
+          <div style="font-weight:600">${h?h.section:'—'}</div>
+        </div>
+        <div style="background:var(--teal-pale);border:1px solid rgba(15,118,110,.2);border-radius:8px;padding:12px">
+          <div style="font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:4px">Row</div>
+          <div style="font-weight:600">Row ${String.fromCharCode(65+s.seat.row)}</div>
+        </div>
+        <div style="background:var(--teal-pale);border:1px solid rgba(15,118,110,.2);border-radius:8px;padding:12px">
+          <div style="font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:4px">Column</div>
+          <div style="font-weight:600">Column ${s.seat.col+1}</div>
+        </div>
+        <div style="background:var(--teal2);border-radius:8px;padding:12px;text-align:center">
+          <div style="font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.7);margin-bottom:4px">Seat</div>
+          <div style="font-family:var(--serif);font-size:22px;font-weight:700;color:#fff">${s.seat.label}</div>
+        </div>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════
+   ADMIT CARDS
+══════════════════════════════════ */
+function renderAdmitCards(){
+  const grid=document.getElementById('admit-grid');
+  const assigned=students.filter(s=>s.seat);
+  if(!assigned.length){
+    grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><span class="empty-ic">🎫</span><div class="empty-t">No Admit Cards</div><div class="empty-s">Generate seating first</div></div>`;
+    return;
+  }
+  grid.innerHTML=assigned.map(s=>{
+    const h=gHall(s.hallId);
+    return `<div class="ac">
+      <div class="ac-header">
+        <div><div class="ac-org">ExamSeat Pro</div><div class="ac-type">Examination Admit Card</div></div>
+        <div class="ac-num">${s.admit}</div>
+      </div>
+      <div class="ac-body">
+        <div class="ac-fields">
+          <div class="ac-field"><div class="ac-fl">Roll Number</div><div class="ac-fv">${s.roll}</div></div>
+          <div class="ac-field"><div class="ac-fl">Student Name</div><div class="ac-fv">${s.name}</div></div>
+          <div class="ac-field"><div class="ac-fl">Subject</div><div class="ac-fv">${s.subject}</div></div>
+          <div class="ac-field"><div class="ac-fl">Hall / Section</div><div class="ac-fv">${h?h.name+' · '+h.section:'—'}</div></div>
+        </div>
+        <div class="ac-seat">
+          <div>
+            <div class="ac-seat-l">Assigned Seat</div>
+            <div class="ac-seat-v">${s.seat.label}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="ac-seat-l">Location</div>
+            <div class="ac-seat-pos">Row ${String.fromCharCode(65+s.seat.row)}, Col ${s.seat.col+1}</div>
+          </div>
+        </div>
+      </div>
+      <div class="ac-footer">
+        <span class="ac-ft">Admit Card No.: ${s.admit}</span>
+        <span class="ac-ft">${new Date().toLocaleDateString('en-IN')}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════
+   DASHBOARD
+══════════════════════════════════ */
+function renderDashboard(){
+  const total=students.length,assigned=students.filter(s=>s.seat).length;
+  document.getElementById('d-total').textContent=total;
+  document.getElementById('d-assigned').textContent=assigned;
+  document.getElementById('d-unassigned').textContent=total-assigned;
+  document.getElementById('d-capacity').textContent=halls.reduce((a,h)=>a+cap(h),0);
+  document.getElementById('d-halls').textContent=halls.length;
+  document.getElementById('d-hall-cards').innerHTML=halls.map(h=>{
+    const c=cap(h),o=occ(h),p=c>0?Math.round(o/c*100):0;
+    return `<div class="hc" onclick="setActiveHall('${h.id}');gotoTab('seating')">
+      <div class="hc-top"><div class="hc-name">${h.name}</div><span class="hc-sec">${h.section}</span></div>
+      <div class="hc-nums">
+        <div class="hc-num"><div class="n">${c}</div><div class="l">Seats</div></div>
+        <div class="hc-num"><div class="n" style="color:var(--green)">${o}</div><div class="l">Filled</div></div>
+        <div class="hc-num"><div class="n" style="color:var(--red)">${c-o}</div><div class="l">Vacant</div></div>
+      </div>
+      <div class="hc-bar"><div class="hc-fill" style="width:${p}%"></div></div>
+    </div>`;
+  }).join('');
+  const recent=[...students].slice(-8).reverse();
+  document.getElementById('d-recent').innerHTML=recent.length?recent.map(s=>{
+    const h=gHall(s.hallId);
+    return `<tr>
+      <td><span class="pill p-teal">${s.admit}</span></td>
+      <td class="mono">${s.roll}</td>
+      <td style="font-weight:500">${s.name}</td>
+      <td>${h?h.name:'—'}</td>
+      <td>${h?`<span class="pill p-blue">${h.section}</span>`:'—'}</td>
+      <td>${s.seat?`<span class="pill p-green">${s.seat.label}</span>`:`<span class="pill p-gray">—</span>`}</td>
+    </tr>`;
+  }).join(''):`<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text3);font-family:var(--mono);font-size:12px">No students yet. Add students to begin.</td></tr>`;
+}
+
+/* ══════════════════════════════════
+   CSV UPLOAD
+══════════════════════════════════ */
+function dzOver(e){e.preventDefault();document.getElementById('uz').classList.add('drag')}
+function dzOut(){document.getElementById('uz').classList.remove('drag')}
+function dzDrop(e){e.preventDefault();dzOut();const f=e.dataTransfer.files[0];if(f)handleFile(f)}
+
+function handleFile(file){
+  if(!file){return;}
+  if(!file.name.match(/\.(csv|xlsx|xls)$/i)){toast('Please upload a CSV or Excel file','err');return;}
+  document.getElementById('uz-status').textContent='Reading '+file.name+'…';
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const lines=e.target.result.trim().split('\n');
+    const hdrs=lines[0].toLowerCase().split(',').map(h=>h.trim().replace(/"/g,''));
+    previewRows=[];
+    for(let i=1;i<lines.length;i++){
+      const vals=lines[i].split(',').map(v=>v.trim().replace(/"/g,''));
+      const r={};hdrs.forEach((h,j)=>r[h]=vals[j]||'');
+      if(r.roll_no||r.roll) previewRows.push(r);
+    }
+    showPreview();
+    document.getElementById('uz-status').textContent='✓ '+previewRows.length+' records found in '+file.name;
+  };
+  reader.readAsText(file);
+}
+
+function showPreview(){
+  document.getElementById('preview-wrap').style.display='block';
+  document.getElementById('preview-count').textContent='('+previewRows.length+' records)';
+  const dups=new Set(students.map(s=>s.roll));
+  document.getElementById('preview-tbody').innerHTML=previewRows.slice(0,30).map((r,i)=>{
+    const roll=r.roll_no||r.roll||'';
+    const dup=dups.has(roll);
+    return `<tr>
+      <td class="mono" style="color:var(--text3)">${i+1}</td>
+      <td class="mono">${r.admit_card||r.admit||'—'}</td>
+      <td class="mono">${roll}</td>
+      <td style="font-weight:500">${r.name||'—'}</td>
+      <td>${r.hall||'—'}</td>
+      <td>${r.subject||'—'}</td>
+      <td>${dup?`<span class="pill p-red">Duplicate</span>`:`<span class="pill p-green">New</span>`}</td>
+    </tr>`;
+  }).join('')+(previewRows.length>30?`<tr><td colspan="7" style="text-align:center;color:var(--text3);font-family:var(--mono);font-size:11px;padding:10px">…and ${previewRows.length-30} more</td></tr>`:'');
+}
+
+function importAll(){
+  let added=0,skip=0;
+  for(const r of previewRows){
+    const roll=r.roll_no||r.roll||'';const name=r.name||'';
+    if(!roll||!name){skip++;continue;}
+    if(students.find(s=>s.roll===roll)){skip++;continue;}
+    const admit=r.admit_card||r.admit||'AC'+String(students.length+1).padStart(4,'0');
+    let hallId=halls[0]?.id||'';
+    if(r.hall){ const found=halls.find(h=>h.name.toLowerCase().includes(r.hall.toLowerCase())); if(found) hallId=found.id; }
+    students.push({id:uid(),admit,roll,name,hallId,subject:r.subject||'General',seat:null});
+    added++;
+  }
+  cancelImport();refreshAll();
+  toast(added+' imported, '+skip+' skipped','ok');
+}
+
+function cancelImport(){
+  document.getElementById('preview-wrap').style.display='none';
+  previewRows=[];
+  document.getElementById('file-inp').value='';
+  document.getElementById('uz-status').textContent='';
+}
+
+function dlSample(){
+  const csv=`admit_card,roll_no,name,hall,subject\nAC001,R001,Aarav Sharma,Hall A,CS101\nAC002,R002,Priya Patel,Hall B,MA102\nAC003,R003,Rohan Singh,Hall C,PH103\nAC004,R004,Sneha Kumar,Hall D,CH104\nAC005,R005,Arjun Gupta,Hall A,EN105`;
+  const b=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sample_roll_list.csv';a.click();
+  toast('Sample CSV downloaded','ok');
+}
+
+/* ══════════════════════════════════
+   EXPORT CSV
+══════════════════════════════════ */
+function exportCSV(){
+  if(!students.length){toast('No students to export','err');return;}
+  const rows=[
+    ['Admit Card','Roll No.','Name','Hall','Section','Subject','Seat','Row','Column'],
+    ...students.map(s=>{const h=gHall(s.hallId);return[s.admit,s.roll,s.name,h?h.name:'',h?h.section:'',s.subject,s.seat?s.seat.label:'',s.seat?'Row '+String.fromCharCode(65+s.seat.row):'',s.seat?'Col '+(s.seat.col+1):''];})
+  ];
+  const csv=rows.map(r=>r.map(c=>'"'+c+'"').join(',')).join('\n');
+  const b=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='exam_seating.csv';a.click();
+  toast('CSV exported','ok');
+}
+
+/* ══════════════════════════════════
+   GLOBAL REFRESH
+══════════════════════════════════ */
+function refreshAll(){
+  document.getElementById('nb-halls').textContent=halls.length;
+  document.getElementById('nb-stu').textContent=students.length;
+  renderSbHalls();
+  renderDashboard();
+  renderStudents();
+  renderHallsPanel();
+}
+
+/* ══════════════════════════════════
+   KEYBOARD
+══════════════════════════════════ */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') ['m-student','m-hall','m-seat'].forEach(id=>closeModal(id));
+  if(e.key==='Enter'&&document.activeElement.id==='srch-q') doSearch();
+});
+</script>
+</body>
+</html>
